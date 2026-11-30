@@ -87,6 +87,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"draft_list_items": {
+                  Row: {
+                    "candidacy_id": string,"hidden": boolean,"list_id": string,"rank": number,"starred": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "candidacy_id": string,"hidden"?: boolean,"list_id": string,"rank": number,"starred"?: boolean
+                  }
+                  Update: {
+                    "candidacy_id"?: string,"hidden"?: boolean,"list_id"?: string,"rank"?: number,"starred"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "draft_list_items_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "draft_list_items_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "draft_list_items_list_id_fkey"
+      columns: ["list_id"]
+isOneToOne: false
+      referencedRelation: "draft_lists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"draft_lists": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"owner_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"owner_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"owner_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "draft_lists_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"draft_picks": {
                   Row: {
                     "candidacy_id": string,"draft_id": string,"id": string,"overall_pick": number,"pick_source": string,"picked_at": string,"position_id": string,"round": number,"team_id": string
@@ -105,6 +157,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "candidacies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "draft_picks_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "draft_picks_draft_id_fkey"
       columns: ["draft_id"]
@@ -133,14 +191,14 @@ isOneToOne: false
                   ]
                 },"drafts": {
                   Row: {
-                    "completed_at": string | null,"id": string,"league_id": string,"pick_seconds": number,"scheduled_at": string | null,"started_at": string | null,"status": string,"type": string
+                    "completed_at": string | null,"current_pick": number | null,"id": string,"league_id": string,"paused_remaining": string | null,"pick_deadline": string | null,"pick_seconds": number,"scheduled_at": string | null,"started_at": string | null,"status": string,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_at"?: string | null,"id"?: string,"league_id": string,"pick_seconds"?: number,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: string,"type"?: string
+                    "completed_at"?: string | null,"current_pick"?: number | null,"id"?: string,"league_id": string,"paused_remaining"?: string | null,"pick_deadline"?: string | null,"pick_seconds"?: number,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: string,"type"?: string
                   }
                   Update: {
-                    "completed_at"?: string | null,"id"?: string,"league_id"?: string,"pick_seconds"?: number,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: string,"type"?: string
+                    "completed_at"?: string | null,"current_pick"?: number | null,"id"?: string,"league_id"?: string,"paused_remaining"?: string | null,"pick_deadline"?: string | null,"pick_seconds"?: number,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: string,"type"?: string
                   }
                   Relationships: [
                     {
@@ -183,6 +241,12 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "candidacies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "events_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "events_contest_id_fkey"
       columns: ["contest_id"]
@@ -266,6 +330,12 @@ isOneToOne: false
       referencedRelation: "candidacies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "league_candidacies_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
       foreignKeyName: "league_candidacies_league_id_fkey"
       columns: ["league_id"]
 isOneToOne: false
@@ -308,6 +378,38 @@ isOneToOne: false
       columns: ["league_id"]
 isOneToOne: false
       referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"league_join_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"id": string,"league_id": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"league_id": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"league_id"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "league_join_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "league_join_requests_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "league_join_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -403,14 +505,14 @@ isOneToOne: false
                   ]
                 },"leagues": {
                   Row: {
-                    "commissioner_id": string,"created_at": string,"id": string,"invite_code": string,"max_teams": number,"name": string,"season_id": string,"status": string,"visibility": string
+                    "approve_joins": boolean,"commissioner_id": string,"created_at": string,"empty_seats": string,"id": string,"invite_code": string,"is_mock": boolean,"max_teams": number,"missed_pick": string,"name": string,"season_id": string,"share_token": string | null,"status": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "commissioner_id": string,"created_at"?: string,"id"?: string,"invite_code"?: string,"max_teams": number,"name": string,"season_id": string,"status"?: string,"visibility"?: string
+                    "approve_joins"?: boolean,"commissioner_id": string,"created_at"?: string,"empty_seats"?: string,"id"?: string,"invite_code"?: string,"is_mock"?: boolean,"max_teams": number,"missed_pick"?: string,"name": string,"season_id": string,"share_token"?: string | null,"status"?: string,"visibility"?: string
                   }
                   Update: {
-                    "commissioner_id"?: string,"created_at"?: string,"id"?: string,"invite_code"?: string,"max_teams"?: number,"name"?: string,"season_id"?: string,"status"?: string,"visibility"?: string
+                    "approve_joins"?: boolean,"commissioner_id"?: string,"created_at"?: string,"empty_seats"?: string,"id"?: string,"invite_code"?: string,"is_mock"?: boolean,"max_teams"?: number,"missed_pick"?: string,"name"?: string,"season_id"?: string,"share_token"?: string | null,"status"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {
@@ -445,6 +547,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "candidacies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "odds_snapshots_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
     }
                   ]
                 },"offices": {
@@ -594,6 +702,12 @@ isOneToOne: false
       referencedRelation: "candidacies"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "roster_entries_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
       foreignKeyName: "roster_entries_league_id_fkey"
       columns: ["league_id"]
 isOneToOne: false
@@ -687,14 +801,14 @@ isOneToOne: false
                   ]
                 },"teams": {
                   Row: {
-                    "cpu_party_lean": string | null,"cpu_strategy": string | null,"created_at": string,"draft_slot": number | null,"id": string,"league_id": string,"name": string,"user_id": string | null
+                    "autopilot": boolean,"cpu_party_lean": string | null,"cpu_strategy": string | null,"created_at": string,"draft_list_id": string | null,"draft_slot": number | null,"id": string,"league_id": string,"name": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cpu_party_lean"?: string | null,"cpu_strategy"?: string | null,"created_at"?: string,"draft_slot"?: number | null,"id"?: string,"league_id": string,"name": string,"user_id"?: string | null
+                    "autopilot"?: boolean,"cpu_party_lean"?: string | null,"cpu_strategy"?: string | null,"created_at"?: string,"draft_list_id"?: string | null,"draft_slot"?: number | null,"id"?: string,"league_id": string,"name": string,"user_id"?: string | null
                   }
                   Update: {
-                    "cpu_party_lean"?: string | null,"cpu_strategy"?: string | null,"created_at"?: string,"draft_slot"?: number | null,"id"?: string,"league_id"?: string,"name"?: string,"user_id"?: string | null
+                    "autopilot"?: boolean,"cpu_party_lean"?: string | null,"cpu_strategy"?: string | null,"created_at"?: string,"draft_list_id"?: string | null,"draft_slot"?: number | null,"id"?: string,"league_id"?: string,"name"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -703,6 +817,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "parties"
       referencedColumns: ["code"]
+    },{
+      foreignKeyName: "teams_draft_list_id_fkey"
+      columns: ["draft_list_id"]
+isOneToOne: false
+      referencedRelation: "draft_lists"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "teams_league_id_fkey"
       columns: ["league_id"]
@@ -720,7 +840,15 @@ isOneToOne: false
                 }
           }
           Views: {
-            "team_event_points": {
+            "candidacy_rankings": {
+                  Row: {
+                    "candidacy_id": string,"default_rank": number | null,"probability": number | null,"tier": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"team_event_points": {
                   Row: {
                     "candidacy_id": string,"event_id": string,"event_type": string,"league_id": string,"occurred_at": string,"points": number | null,"team_id": string
                   }
@@ -738,6 +866,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "candidacies"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roster_entries_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "roster_entries_league_id_fkey"
       columns: ["league_id"]
@@ -781,7 +915,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "can_edit_league_setup":
+            "advance_draft":
+{ Args: { "p_draft_id": string }; Returns: undefined
+                           },
+"advance_due_drafts":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"can_edit_league_setup":
 { Args: { "p_league_id": string }; Returns: boolean
                            },
 "can_read_league":
@@ -793,6 +933,21 @@ isOneToOne: false
 "can_see_person":
 { Args: { "p_person_id": string }; Returns: boolean
                            },
+"choose_auto_pick":
+{ Args: { "p_draft_id": string,"p_team_id": string }; Returns: string
+                           },
+"complete_draft":
+{ Args: { "p_draft_id": string }; Returns: undefined
+                           },
+"create_league":
+{ Args: { "p_approve_joins"?: boolean,"p_empty_seats"?: string,"p_max_teams": number,"p_missed_pick"?: string,"p_name": string,"p_pick_seconds"?: number,"p_preset"?: string,"p_roster_size": number,"p_scheduled_at"?: string,"p_scoring_preset"?: string,"p_season_phase"?: string,"p_team_name"?: string }; Returns: string
+                           },
+"create_mock_draft":
+{ Args: { "p_pick_seconds"?: number,"p_roster_size"?: number,"p_teams"?: number }; Returns: string
+                           },
+"get_shared_mock":
+{ Args: { "p_share_token": string }; Returns: Json
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -802,19 +957,67 @@ isOneToOne: false
 "is_league_member":
 { Args: { "p_league_id": string }; Returns: boolean
                            },
+"join_league":
+{ Args: { "p_invite_code": string,"p_team_name"?: string }; Returns: string
+                           },
 "league_preview":
 { Args: { "p_invite_code": string }; Returns: {
               "commissioner_name": string,"league_name": string,"open_seats": number
             }[]
                            },
+"leave_league":
+{ Args: { "p_league_id": string }; Returns: undefined
+                           },
+"make_pick":
+{ Args: { "p_candidacy_id": string,"p_draft_id": string }; Returns: undefined
+                           },
+"pause_draft":
+{ Args: { "p_draft_id": string }; Returns: undefined
+                           },
+"record_pick":
+{ Args: { "p_candidacy_id": string,"p_draft_id": string,"p_source": string,"p_team_id": string }; Returns: undefined
+                           },
 "refresh_candidacy_status":
 { Args: { "p_candidacy_id": string }; Returns: undefined
+                           },
+"reset_invite_code":
+{ Args: { "p_league_id": string }; Returns: string
+                           },
+"resume_draft":
+{ Args: { "p_draft_id": string }; Returns: undefined
+                           },
+"review_join_request":
+{ Args: { "p_approve": boolean,"p_request_id": string }; Returns: undefined
                            },
 "set_admin":
 { Args: { "p_is_admin": boolean,"p_user_id": string }; Returns: undefined
                            },
+"set_autopilot":
+{ Args: { "p_on": boolean,"p_team_id": string }; Returns: undefined
+                           },
+"set_draft_order":
+{ Args: { "p_league_id": string,"p_team_ids": (string)[] }; Returns: undefined
+                           },
+"set_team_draft_list":
+{ Args: { "p_list_id": string,"p_team_id": string }; Returns: undefined
+                           },
+"set_turn_deadline":
+{ Args: { "p_draft_id": string }; Returns: undefined
+                           },
 "shares_league":
 { Args: { "p_user_id": string }; Returns: boolean
+                           },
+"start_draft":
+{ Args: { "p_league_id": string }; Returns: undefined
+                           },
+"team_on_clock":
+{ Args: { "p_draft_id": string }; Returns: string
+                           },
+"undo_pick":
+{ Args: { "p_draft_id": string }; Returns: undefined
+                           },
+"validate_pick":
+{ Args: { "p_candidacy_id": string,"p_draft_id": string,"p_team_id": string }; Returns: string
                            }
           }
           Enums: {
