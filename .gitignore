@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+# Private product plans
+docs/decisions.md
+docs/schema-proposal.md
+docs/wikidata-matches.csv
+
+# Private notes
+notes/
