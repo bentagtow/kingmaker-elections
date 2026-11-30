@@ -635,14 +635,14 @@ isOneToOne: false
                   ]
                 },"scoring_rules": {
                   Row: {
-                    "event_type": string,"id": string,"league_id": string | null,"points": number,"preset_id": string | null,"rule_kind": string,"unit_size": number | null
+                    "event_type": string,"id": string,"league_id": string | null,"placement": number | null,"points": number,"preset_id": string | null,"rule_kind": string,"unit_size": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "event_type": string,"id"?: string,"league_id"?: string | null,"points": number,"preset_id"?: string | null,"rule_kind": string,"unit_size"?: number | null
+                    "event_type": string,"id"?: string,"league_id"?: string | null,"placement"?: number | null,"points": number,"preset_id"?: string | null,"rule_kind": string,"unit_size"?: number | null
                   }
                   Update: {
-                    "event_type"?: string,"id"?: string,"league_id"?: string | null,"points"?: number,"preset_id"?: string | null,"rule_kind"?: string,"unit_size"?: number | null
+                    "event_type"?: string,"id"?: string,"league_id"?: string | null,"placement"?: number | null,"points"?: number,"preset_id"?: string | null,"rule_kind"?: string,"unit_size"?: number | null
                   }
                   Relationships: [
                     {
