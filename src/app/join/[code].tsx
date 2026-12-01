@@ -15,6 +15,8 @@ export default function JoinLeagueScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { session } = useSession();
   const [preview, setPreview] = useState<Preview | null | undefined>(undefined);
+  // Members can read their own leagues, so finding it here means you're already in.
+  const [memberLeagueId, setMemberLeagueId] = useState<string | null>(null);
   const [teamName, setTeamName] = useState('');
   const [busy, setBusy] = useState(false);
   const [requested, setRequested] = useState(false);
@@ -23,6 +25,16 @@ export default function JoinLeagueScreen() {
   useEffect(() => {
     supabase.rpc('league_preview', { p_invite_code: code }).then(({ data }) => setPreview(data?.[0] ?? null));
   }, [code]);
+
+  useEffect(() => {
+    if (!session) return;
+    supabase
+      .from('leagues')
+      .select('id')
+      .eq('invite_code', code)
+      .maybeSingle()
+      .then(({ data }) => setMemberLeagueId(data?.id ?? null));
+  }, [code, session]);
 
   async function join() {
     setBusy(true);
@@ -59,7 +71,12 @@ export default function JoinLeagueScreen() {
         </ThemedText>
       </Card>
 
-      {requested ? (
+      {memberLeagueId ? (
+        <Card>
+          <ThemedText>You&apos;re already in this league.</ThemedText>
+          <Button label="Open league" onPress={() => router.replace(`/league/${memberLeagueId}` as Href)} />
+        </Card>
+      ) : requested ? (
         <Card>
           <ThemedText>Request sent. You&apos;ll be added once the commissioner approves it.</ThemedText>
         </Card>

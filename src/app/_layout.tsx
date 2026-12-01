@@ -8,6 +8,11 @@ import { SessionProvider, useSession } from '@/hooks/use-session';
 
 SplashScreen.preventAutoHideAsync();
 
+// Screens opened directly from a link (like an invite) get the tabs underneath, so Back goes home.
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
 function RootNavigator() {
   const { session, loading } = useSession();
 
@@ -26,9 +31,7 @@ function RootNavigator() {
       <Stack.Screen name="join/index" options={{ title: 'Join a league' }} />
       <Stack.Screen name="join/[code]" options={{ title: 'Join a league' }} />
       <Stack.Screen name="mock/[token]" options={{ title: 'Mock draft' }} />
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
-      </Stack.Protected>
+      <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="league/new" options={{ title: 'Create a league' }} />
         <Stack.Screen name="league/[id]/index" options={{ title: 'League' }} />
