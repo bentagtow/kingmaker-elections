@@ -36,11 +36,10 @@ type Candidacy = {
   party_code: string;
   fullName: string;
   otherParty: boolean;
-  rank: number;
   pollAverage: number | null;
 };
 
-type DraftView = 'available' | 'board' | 'team';
+type DraftView = 'available' | 'list' | 'board' | 'team';
 
 export default function DraftRoomScreen() {
   const { id: leagueId } = useLocalSearchParams<{ id: string }>();
@@ -58,6 +57,8 @@ export default function DraftRoomScreen() {
   const [candidacies, setCandidacies] = useState<Candidacy[]>([]);
   const [lists, setLists] = useState<{ id: string; name: string }[]>([]);
   const [view, setView] = useState<DraftView>('available');
+  // The candidacies on the draft list this team chose, in the player's order.
+  const [listOrder, setListOrder] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [party, setParty] = useState('all');
   const [busy, setBusy] = useState<string | null>(null);
@@ -94,11 +95,11 @@ export default function DraftRoomScreen() {
     }
   }, [leagueId]);
 
-  // Candidates and rankings change rarely, so they load once.
+  // Candidates and polling change rarely, so they load once. The rankings view also filters out ended candidacies.
   useEffect(() => {
     Promise.all([
       supabase.from('candidacies').select('id, party_code, status, people(full_name, home_party)'),
-      supabase.from('candidacy_rankings').select('candidacy_id, default_rank, poll_average'),
+      supabase.from('candidacy_rankings').select('candidacy_id, poll_average'),
       supabase.from('draft_lists').select('id, name').order('created_at'),
     ]).then(([candidacyResult, rankingResult, listResult]) => {
       const ranks = new Map((rankingResult.data ?? []).map((r) => [r.candidacy_id, r]));
@@ -110,10 +111,15 @@ export default function DraftRoomScreen() {
             party_code: c.party_code,
             fullName: c.people?.full_name ?? '',
             otherParty: !!c.people?.home_party && c.people.home_party !== c.party_code,
-            rank: Number(ranks.get(c.id)?.default_rank ?? 9999),
             pollAverage: ranks.get(c.id)?.poll_average ?? null,
           }))
-          .sort((a, b) => a.rank - b.rank)
+          // Sorted by facts, not the internal ranking: polling average, then name.
+          .sort(
+            (a, b) =>
+              (b.pollAverage ?? -1) - (a.pollAverage ?? -1) ||
+              a.fullName.localeCompare(b.fullName) ||
+              a.party_code.localeCompare(b.party_code)
+          )
       );
       setLists(listResult.data ?? []);
     });
@@ -155,6 +161,18 @@ export default function DraftRoomScreen() {
     supabase.rpc('advance_draft', { p_draft_id: draft.id }).then(() => loadDraft());
   }, [now, isLive, isPaused, draft, loadDraft]);
 
+  const myListId = myTeam?.draft_list_id ?? null;
+  useEffect(() => {
+    if (!myListId) return;
+    supabase
+      .from('draft_list_items')
+      .select('candidacy_id')
+      .eq('list_id', myListId)
+      .eq('hidden', false)
+      .order('rank')
+      .then(({ data }) => setListOrder((data ?? []).map((item) => item.candidacy_id)));
+  }, [myListId]);
+
   const pickedIds = useMemo(() => new Set(picks.map((p) => p.candidacy_id)), [picks]);
   const candidacyById = useMemo(() => new Map(candidacies.map((c) => [c.id, c])), [candidacies]);
   const available = useMemo(() => {
@@ -167,6 +185,15 @@ export default function DraftRoomScreen() {
         (!query || c.fullName.toLowerCase().includes(query))
     );
   }, [candidacies, pickedIds, excludedParties, party, search]);
+  const myListAvailable = useMemo(
+    () =>
+      myListId
+        ? listOrder
+            .map((id) => candidacyById.get(id))
+            .filter((c): c is Candidacy => !!c && !pickedIds.has(c.id) && !excludedParties.includes(c.party_code))
+        : [],
+    [myListId, listOrder, candidacyById, pickedIds, excludedParties]
+  );
 
   async function run(action: string, call: () => PromiseLike<{ error: unknown }>) {
     setBusy(action);
@@ -186,6 +213,32 @@ export default function DraftRoomScreen() {
   };
   const orderedTeams = [...teams].sort((a, b) => (a.draft_slot ?? 99) - (b.draft_slot ?? 99));
   const myPicks = picks.filter((p) => p.team_id === myTeam?.id);
+
+  // A candidate with a Draft button on your turn. `position` is shown only for your own list.
+  const candidateRow = (item: Candidacy, position?: number) => (
+    <ThemedView type="backgroundElement" style={styles.candidate}>
+      {position != null && (
+        <ThemedText type="small" themeColor="textSecondary" style={styles.rank}>
+          {position}
+        </ThemedText>
+      )}
+      <View style={styles.flex}>
+        <ThemedText>
+          {item.fullName} ({item.party_code})
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {item.pollAverage != null ? `${item.pollAverage}% in primary polls` : item.otherParty ? 'Other party' : ' '}
+        </ThemedText>
+      </View>
+      {isMyTurn && !isPaused && (
+        <Button
+          label="Draft"
+          busy={busy === item.id}
+          onPress={() => run(item.id, () => supabase.rpc('make_pick', { p_draft_id: draft.id, p_candidacy_id: item.id }))}
+        />
+      )}
+    </ThemedView>
+  );
 
   return (
     <ThemedView style={styles.container}>
@@ -258,6 +311,7 @@ export default function DraftRoomScreen() {
           onChange={setView}
           choices={[
             { label: 'Available', value: 'available' },
+            { label: 'My list', value: 'list' },
             { label: 'Board', value: 'board' },
             { label: 'My team', value: 'team' },
           ]}
@@ -286,30 +340,24 @@ export default function DraftRoomScreen() {
                 )}
               </View>
             }
-            renderItem={({ item }) => (
-              <ThemedView type="backgroundElement" style={styles.candidate}>
-                <ThemedText type="small" themeColor="textSecondary" style={styles.rank}>
-                  {item.rank}
-                </ThemedText>
-                <View style={styles.flex}>
-                  <ThemedText>
-                    {item.fullName} ({item.party_code})
-                  </ThemedText>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {item.pollAverage != null ? `${item.pollAverage}% in primary polls` : item.otherParty ? 'Other party' : ' '}
-                  </ThemedText>
-                </View>
-                {isMyTurn && !isPaused && (
-                  <Button
-                    label="Draft"
-                    busy={busy === item.id}
-                    onPress={() =>
-                      run(item.id, () => supabase.rpc('make_pick', { p_draft_id: draft.id, p_candidacy_id: item.id }))
-                    }
-                  />
-                )}
-              </ThemedView>
-            )}
+            renderItem={({ item }) => candidateRow(item)}
+          />
+        )}
+
+        {view === 'list' && (
+          <FlatList
+            style={styles.flex}
+            data={myListAvailable}
+            keyExtractor={(c) => c.id}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={
+              <ThemedText themeColor="textSecondary">
+                {myTeam?.draft_list_id
+                  ? 'Everyone on your list has been drafted.'
+                  : 'Choose one of your draft lists in My team to see it here, in your order. Make lists from the home screen.'}
+              </ThemedText>
+            }
+            renderItem={({ item, index }) => candidateRow(item, index + 1)}
           />
         )}
 
