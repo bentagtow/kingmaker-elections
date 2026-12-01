@@ -46,7 +46,8 @@
     "seed:match": "node scripts/match-wikidata.mjs",
     "seed:generate": "node scripts/generate-seed.mjs",
     "typecheck": "tsc --noEmit",
-    "test:db": "supabase test db"
+    "test:db": "supabase test db",
+    "polls:import": "node scripts/import-polls.mjs"
   },
   "private": true
 }

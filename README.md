@@ -1,3 +1,5 @@
+# Kingmaker Fantasy Elections
+
 SUMMARY: 
 
 It's fantasy football... for US Elections. 
@@ -8,61 +10,97 @@ Notes:
 - We don't pick sides, we just draft them! While this app is politics-based, we are non-partisan.
 - This is a free-to-play app with no money involved. 
 
-##################################################################
+## Tech stack
 
-# Welcome to your Expo app 👋
+- **App:** Expo / React Native with Expo Router (iOS, Android and web), TypeScript
+- **Backend:** Supabase (Postgres, auth, realtime), with game rules in Postgres functions and row-level security
+- **Tests:** pgTAP database tests, plus lint and typecheck, run by GitHub Actions on every pull request
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Run it locally
 
-## Get started
+### What you need
 
-1. Install dependencies
+- [Node.js](https://nodejs.org) 22
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), running. The local database runs in Docker.
+
+### First-time setup
+
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Start the local database. The first run downloads the Supabase images, which takes a few minutes. It applies every migration and loads the candidate list.
 
    ```bash
-   npx expo start
+   npx supabase start
    ```
 
-In the output, you'll find options to open the app in a
+3. Tell the app where the database is. Copy the example file:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   cp .env.example .env.local
+   ```
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+   Then set `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` to the **Publishable** key shown by:
 
-## Get a fresh project
+   ```bash
+   npx supabase status
+   ```
 
-When you're ready, run:
+4. Optional: load the latest primary polls from Wikipedia, which improve the draft rankings. Use the **Secret** key from `npx supabase status`:
+
+   ```bash
+   SUPABASE_SECRET_KEY=<secret key> npm run polls:import
+   ```
+
+### Start the app
 
 ```bash
-npm run reset-project
+npx expo start --web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open **http://localhost:8081**.
 
-### Other setup steps
+To run on a phone or simulator instead, run `npx expo start` and follow the prompts (press `i` for the iOS simulator, which needs Xcode, or scan the QR code with Expo Go).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Signing in locally
 
-## Learn more
+Sign-in uses an emailed code. Locally, no real email is sent: enter any address, then open the local mail catcher at **http://127.0.0.1:54324** to read the code.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Stopping and resetting
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx supabase stop       # stop the database (data is kept)
+npx supabase db reset   # wipe and rebuild the database from migrations and seed data
+```
 
-## Join the community
+## Useful commands
 
-Join our community of developers creating universal apps.
+| Command | What it does |
+|---|---|
+| `npm run web` | Start the app in the browser |
+| `npm run lint` | Lint |
+| `npm run typecheck` | TypeScript check |
+| `npm run test:db` | Run the database tests (needs `npx supabase start`) |
+| `npm run polls:import` | Import primary polls from Wikipedia |
+| `npm run seed:generate` | Rebuild `supabase/seed.sql` from the candidate list |
+| `npm run seed:match` | Look up candidates on Wikidata for review |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Project layout
+
+```
+src/app/              Screens (Expo Router: every file is a route)
+src/components/       Shared UI components
+src/lib/              Supabase client and generated database types
+supabase/migrations/  Database schema, access rules and game logic
+supabase/tests/       pgTAP database tests
+supabase/seed.sql     Seed data (generated)
+scripts/              Seed, Wikidata and poll import scripts
+```
+
+## Data sources
+
+- Candidate details: [Wikidata](https://www.wikidata.org) (CC0)
+- Primary polls: Wikipedia's 2028 national primary polling pages (CC BY-SA). Each imported poll keeps its source link.
