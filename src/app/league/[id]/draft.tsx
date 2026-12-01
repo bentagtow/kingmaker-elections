@@ -53,6 +53,8 @@ export default function DraftRoomScreen() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [picks, setPicks] = useState<Pick[]>([]);
   const [rosterSize, setRosterSize] = useState(0);
+  // Parties this league doesn't allow at all, e.g. Republicans in a Democrats-only league.
+  const [excludedParties, setExcludedParties] = useState<string[]>([]);
   const [candidacies, setCandidacies] = useState<Candidacy[]>([]);
   const [lists, setLists] = useState<{ id: string; name: string }[]>([]);
   const [view, setView] = useState<DraftView>('available');
@@ -63,7 +65,7 @@ export default function DraftRoomScreen() {
   const lastNudge = useRef(0);
 
   const loadDraft = useCallback(async () => {
-    const [draftResult, teamsResult, leagueResult, slotsResult] = await Promise.all([
+    const [draftResult, teamsResult, leagueResult, slotsResult, partyRulesResult] = await Promise.all([
       supabase
         .from('drafts')
         .select('id, status, current_pick, pick_deadline, paused_remaining')
@@ -72,7 +74,9 @@ export default function DraftRoomScreen() {
       supabase.from('teams').select('id, name, user_id, draft_slot, autopilot, draft_list_id').eq('league_id', leagueId),
       supabase.from('leagues').select('name, commissioner_id').eq('id', leagueId).maybeSingle(),
       supabase.from('league_roster_slots').select('slot_count').eq('league_id', leagueId),
+      supabase.from('league_party_requirements').select('party_code, max_picks').eq('league_id', leagueId),
     ]);
+    setExcludedParties((partyRulesResult.data ?? []).filter((r) => r.max_picks === 0).map((r) => r.party_code));
     setDraft(draftResult.data);
     setTeams(teamsResult.data ?? []);
     if (leagueResult.data) {
@@ -158,10 +162,11 @@ export default function DraftRoomScreen() {
     return candidacies.filter(
       (c) =>
         !pickedIds.has(c.id) &&
+        !excludedParties.includes(c.party_code) &&
         (party === 'all' || c.party_code === party) &&
         (!query || c.fullName.toLowerCase().includes(query))
     );
-  }, [candidacies, pickedIds, party, search]);
+  }, [candidacies, pickedIds, excludedParties, party, search]);
 
   async function run(action: string, call: () => PromiseLike<{ error: unknown }>) {
     setBusy(action);
@@ -268,15 +273,17 @@ export default function DraftRoomScreen() {
             ListHeaderComponent={
               <View style={styles.filters}>
                 <TextField placeholder="Search candidates" value={search} onChangeText={setSearch} autoCorrect={false} />
-                <ChoiceGroup
-                  value={party}
-                  onChange={setParty}
-                  choices={[
-                    { label: 'All', value: 'all' },
-                    { label: 'Democrats', value: 'D' },
-                    { label: 'Republicans', value: 'R' },
-                  ]}
-                />
+                {excludedParties.length === 0 && (
+                  <ChoiceGroup
+                    value={party}
+                    onChange={setParty}
+                    choices={[
+                      { label: 'All', value: 'all' },
+                      { label: 'Democrats', value: 'D' },
+                      { label: 'Republicans', value: 'R' },
+                    ]}
+                  />
+                )}
               </View>
             }
             renderItem={({ item }) => (

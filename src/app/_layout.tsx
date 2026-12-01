@@ -36,6 +36,7 @@ function RootNavigator() {
         <Stack.Screen name="league/new" options={{ title: 'Create a league' }} />
         <Stack.Screen name="league/[id]/index" options={{ title: 'League' }} />
         <Stack.Screen name="league/[id]/draft" options={{ title: 'Draft' }} />
+        <Stack.Screen name="mock/new" options={{ title: 'Mock draft' }} />
         <Stack.Screen name="lists/index" options={{ title: 'Draft lists' }} />
         <Stack.Screen name="lists/[id]" options={{ title: 'Draft list' }} />
       </Stack.Protected>

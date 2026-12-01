@@ -8,7 +8,6 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/hooks/use-session';
-import { errorMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 
 type MyLeague = {
@@ -51,7 +50,6 @@ function LeagueRow({ league }: { league: MyLeague }) {
 export function MyLeagues() {
   const { session } = useSession();
   const [leagues, setLeagues] = useState<MyLeague[] | null>(null);
-  const [startingMock, setStartingMock] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -82,15 +80,6 @@ export function MyLeagues() {
     }, [session])
   );
 
-  async function startMockDraft() {
-    setStartingMock(true);
-    setError(null);
-    const { data, error } = await supabase.rpc('create_mock_draft');
-    setStartingMock(false);
-    if (error) setError(errorMessage(error));
-    else router.push(`/league/${data}/draft` as Href);
-  }
-
   const realLeagues = leagues?.filter((league) => !league.isMock) ?? [];
   const mockDrafts = leagues?.filter((league) => league.isMock).slice(0, 5) ?? [];
 
@@ -113,7 +102,7 @@ export function MyLeagues() {
       <Card>
         <ThemedText type="subtitle">Practice</ThemedText>
         <ThemedText themeColor="textSecondary">Draft against computer teams. Nothing counts.</ThemedText>
-        <Button label="Start a mock draft" busy={startingMock} onPress={startMockDraft} />
+        <Button label="Start a mock draft" onPress={() => router.push('/mock/new' as Href)} />
         <Button label="My draft lists" variant="secondary" onPress={() => router.push('/lists' as Href)} />
         {mockDrafts.length > 0 && (
           <ThemedText type="smallBold" style={styles.subheading}>
