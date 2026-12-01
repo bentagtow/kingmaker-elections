@@ -23,8 +23,18 @@ function RootNavigator() {
         name="(tabs)"
         options={{ title: 'Kingmaker', headerRight: () => <AccountButton /> }}
       />
+      <Stack.Screen name="join/index" options={{ title: 'Join a league' }} />
+      <Stack.Screen name="join/[code]" options={{ title: 'Join a league' }} />
+      <Stack.Screen name="mock/[token]" options={{ title: 'Mock draft' }} />
       <Stack.Protected guard={!session}>
         <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="league/new" options={{ title: 'Create a league' }} />
+        <Stack.Screen name="league/[id]/index" options={{ title: 'League' }} />
+        <Stack.Screen name="league/[id]/draft" options={{ title: 'Draft' }} />
+        <Stack.Screen name="lists/index" options={{ title: 'Draft lists' }} />
+        <Stack.Screen name="lists/[id]" options={{ title: 'Draft list' }} />
       </Stack.Protected>
     </Stack>
   );
