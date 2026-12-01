@@ -112,6 +112,12 @@ isOneToOne: false
       referencedRelation: "candidacy_rankings"
       referencedColumns: ["candidacy_id"]
     },{
+      foreignKeyName: "draft_list_items_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
+      referencedColumns: ["candidacy_id"]
+    },{
       foreignKeyName: "draft_list_items_list_id_fkey"
       columns: ["list_id"]
 isOneToOne: false
@@ -162,6 +168,12 @@ isOneToOne: false
       columns: ["candidacy_id"]
 isOneToOne: false
       referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "draft_picks_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
       referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "draft_picks_draft_id_fkey"
@@ -246,6 +258,12 @@ isOneToOne: false
       columns: ["candidacy_id"]
 isOneToOne: false
       referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "events_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
       referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "events_contest_id_fkey"
@@ -334,6 +352,12 @@ isOneToOne: false
       columns: ["candidacy_id"]
 isOneToOne: false
       referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "league_candidacies_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
       referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "league_candidacies_league_id_fkey"
@@ -553,6 +577,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "candidacy_rankings"
       referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "odds_snapshots_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
+      referencedColumns: ["candidacy_id"]
     }
                   ]
                 },"offices": {
@@ -607,6 +637,58 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "parties"
       referencedColumns: ["code"]
+    }
+                  ]
+                },"poll_results": {
+                  Row: {
+                    "pct": number,"person_id": string,"poll_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "pct": number,"person_id": string,"poll_id": string
+                  }
+                  Update: {
+                    "pct"?: number,"person_id"?: string,"poll_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poll_results_person_id_fkey"
+      columns: ["person_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poll_results_poll_id_fkey"
+      columns: ["poll_id"]
+isOneToOne: false
+      referencedRelation: "polls"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"polls": {
+                  Row: {
+                    "end_date": string,"id": string,"imported_at": string,"party_code": string,"poll_key": string,"pollster": string,"population": string | null,"race_id": string,"sample_size": number | null,"source_url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "end_date": string,"id"?: string,"imported_at"?: string,"party_code": string,"poll_key": string,"pollster": string,"population"?: string | null,"race_id": string,"sample_size"?: number | null,"source_url": string
+                  }
+                  Update: {
+                    "end_date"?: string,"id"?: string,"imported_at"?: string,"party_code"?: string,"poll_key"?: string,"pollster"?: string,"population"?: string | null,"race_id"?: string,"sample_size"?: number | null,"source_url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "polls_party_code_fkey"
+      columns: ["party_code"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "polls_race_id_fkey"
+      columns: ["race_id"]
+isOneToOne: false
+      referencedRelation: "races"
+      referencedColumns: ["id"]
     }
                   ]
                 },"position_offices": {
@@ -706,6 +788,12 @@ isOneToOne: false
       columns: ["candidacy_id"]
 isOneToOne: false
       referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "roster_entries_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
       referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "roster_entries_league_id_fkey"
@@ -842,7 +930,15 @@ isOneToOne: false
           Views: {
             "candidacy_rankings": {
                   Row: {
-                    "candidacy_id": string,"default_rank": number | null,"probability": number | null,"tier": number | null
+                    "candidacy_id": string,"default_rank": number | null,"poll_average": number | null,"probability": number | null,"tier": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"poll_averages": {
+                  Row: {
+                    "average": number | null,"candidacy_id": string,"polls_used": number | null,"window_days": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -871,6 +967,12 @@ isOneToOne: false
       columns: ["candidacy_id"]
 isOneToOne: false
       referencedRelation: "candidacy_rankings"
+      referencedColumns: ["candidacy_id"]
+    },{
+      foreignKeyName: "roster_entries_candidacy_id_fkey"
+      columns: ["candidacy_id"]
+isOneToOne: false
+      referencedRelation: "poll_averages"
       referencedColumns: ["candidacy_id"]
     },{
       foreignKeyName: "roster_entries_league_id_fkey"
