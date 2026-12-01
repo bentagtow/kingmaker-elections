@@ -17,7 +17,9 @@ const approved = new Map(
     .map((row) => [row.name, row])
 );
 
-const people = readCsv('docs/seed-candidates.csv').map(({ name, home_party }) => {
+const candidates = readCsv('docs/seed-candidates.csv');
+
+const people = candidates.map(({ name, home_party }) => {
   const match = approved.get(name) ?? {};
   const values = [
     name,
@@ -59,6 +61,15 @@ from public.people p
 cross join public.races r
 cross join (values ('D'), ('R')) as party (code)
 where r.name = '2028 President';
+
+-- Fallback draft ranking for candidacies with no odds or polling: the order of the candidate list.
+update public.candidacies c
+set manual_rank = r.rank
+from public.people p
+join (values
+${candidates.map(({ name }, i) => `  (${sql(name)}, ${i + 1})`).join(',\n')}
+) as r (full_name, rank) on r.full_name = p.full_name
+where c.person_id = p.id;
 `
 );
 
