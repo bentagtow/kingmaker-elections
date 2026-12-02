@@ -37,7 +37,7 @@ select is((select status from public.candidacies where id = (select shapiro from
   'a running mate selection brings the candidacy back');
 select is((select ended_at from public.candidacies where id = (select shapiro from fixture)), null,
   'a running mate is active again');
-select is((select total_points from public.team_scores), 20::numeric, 'the selection scores');
+select is((select total_points from public.team_scores where team_id = '20000000-0000-0000-0000-00000000000a'), 20::numeric, 'the selection scores');
 
 savepoint before_result;
 insert into public.events (candidacy_id, event_type, occurred_at, source, review_status)
@@ -46,7 +46,7 @@ select is((select status from public.candidacies where id = (select shapiro from
   'winning as running mate marks the candidacy won');
 select isnt((select ended_at from public.candidacies where id = (select shapiro from fixture)), null,
   'the race is over after the general');
-select is((select total_points from public.team_scores), 70::numeric, 'the ticket win scores');
+select is((select total_points from public.team_scores where team_id = '20000000-0000-0000-0000-00000000000a'), 70::numeric, 'the ticket win scores');
 rollback to before_result;
 
 insert into public.events (candidacy_id, event_type, occurred_at, source, review_status)

@@ -30,10 +30,10 @@ union all select vance, 'contest_place', 4, '2028-02-15', 'admin', 'approved' fr
 union all select vance, 'contest_win', null, '2028-02-22', 'admin', 'approved' from fixture;
 
 select results_eq(
-  $$select event_type, points from public.team_event_points order by occurred_at$$,
+  $$select event_type, points from public.team_event_points where team_id = '20000000-0000-0000-0000-00000000000a' order by occurred_at$$,
   $$values ('contest_place', 5::numeric), ('contest_place', 2::numeric), ('contest_win', 10::numeric)$$,
   'each placement scores its own rule, and unpaid placements score nothing');
-select is((select total_points from public.team_scores), 17::numeric, 'placements add up in the total');
+select is((select total_points from public.team_scores where team_id = '20000000-0000-0000-0000-00000000000a'), 17::numeric, 'placements add up in the total');
 
 select throws_ok(
   $$insert into public.scoring_rules (league_id, event_type, rule_kind, points, placement)
@@ -59,7 +59,7 @@ select throws_ok(
 insert into public.league_event_overrides (league_id, event_id, action, override_value, reason)
 select '10000000-0000-0000-0000-000000000001', id, 'set_value', 2, 'test'
 from public.events where event_type = 'contest_place' and value = 3;
-select is((select total_points from public.team_scores), 20::numeric,
+select is((select total_points from public.team_scores where team_id = '20000000-0000-0000-0000-00000000000a'), 20::numeric,
   'a set_value override changes the placement for the league');
 
 select * from finish();
