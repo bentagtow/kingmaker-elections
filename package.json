@@ -47,7 +47,7 @@
     "seed:generate": "node scripts/generate-seed.mjs",
     "typecheck": "tsc --noEmit",
     "test:db": "supabase test db",
-    "polls:import": "node scripts/import-polls.mjs"
+    "job": "node scripts/run-job.mjs"
   },
   "private": true
 }
