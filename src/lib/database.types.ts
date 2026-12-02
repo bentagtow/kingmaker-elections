@@ -1045,7 +1045,7 @@ isOneToOne: false
 { Args: { "p_approve_joins"?: boolean,"p_empty_seats"?: string,"p_max_teams": number,"p_missed_pick"?: string,"p_name": string,"p_pick_seconds"?: number,"p_preset"?: string,"p_roster_size": number,"p_scheduled_at"?: string,"p_scoring_preset"?: string,"p_season_phase"?: string,"p_team_name"?: string }; Returns: string
                            },
 "create_mock_draft":
-{ Args: { "p_pick_seconds"?: number,"p_roster_size"?: number,"p_teams"?: number }; Returns: string
+{ Args: { "p_draft_slot"?: number,"p_pick_seconds"?: number,"p_preset"?: string,"p_roster_size"?: number,"p_teams"?: number }; Returns: string
                            },
 "get_shared_mock":
 { Args: { "p_share_token": string }; Returns: Json

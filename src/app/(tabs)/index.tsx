@@ -2,6 +2,7 @@ import { type Href, Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
+import { MyLeagues } from '@/components/my-leagues';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -13,7 +14,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOW_IT_WORKS = [
   {
     title: 'Start a league',
-    body: 'Play with 2 to 8 teams. Invite friends, family or coworkers, and fill any empty seats with computer opponents.',
+    body: 'Play with up to 8 teams. Invite friends, family or coworkers, and fill any empty seats with computer opponents.',
   },
   {
     title: 'Draft your candidates',
@@ -73,10 +74,7 @@ export default function HomeScreen() {
     <ThemedView style={styles.container}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {session ? (
-          <ThemedView type="backgroundElement" style={styles.card}>
-            <ThemedText type="subtitle">Your leagues</ThemedText>
-            <ThemedText themeColor="textSecondary">Your leagues will appear here.</ThemedText>
-          </ThemedView>
+          <MyLeagues />
         ) : (
           <>
             <ThemedText type="title">Kingmaker</ThemedText>

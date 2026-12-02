@@ -21,6 +21,7 @@ create function pg_temp.refresh_ctx() returns void language sql as $$
   insert into ctx (name, league, draft, code, token)
   select l.name, l.id, d.id, l.invite_code, l.share_token
   from public.leagues l join public.drafts d on d.league_id = l.id
+  where l.commissioner_id = '00000000-0000-0000-0000-00000000000a'
   on conflict (name) do update set league = excluded.league, draft = excluded.draft,
     code = excluded.code, token = excluded.token;
 $$;
@@ -221,9 +222,11 @@ select pg_temp.act_as('a');
 select lives_ok($$select public.create_mock_draft(4, 2, 60)$$, 'anyone can start a mock draft');
 reset role;
 insert into ctx (name, league, draft, token)
-select 'Mock', l.id, d.id, l.share_token from public.leagues l join public.drafts d on d.league_id = l.id where l.is_mock;
+select 'Mock', l.id, d.id, l.share_token from public.leagues l join public.drafts d on d.league_id = l.id
+where l.is_mock and l.commissioner_id = '00000000-0000-0000-0000-00000000000a';
 select is((select d.status || ' ' || (select count(*) from public.teams t where t.league_id = l.id)
-           from public.leagues l join public.drafts d on d.league_id = l.id where l.is_mock), 'live 4',
+           from public.leagues l join public.drafts d on d.league_id = l.id
+           where l.is_mock and l.commissioner_id = '00000000-0000-0000-0000-00000000000a'), 'live 4',
   'a mock draft starts right away against CPU teams');
 set local role anon;
 select set_config('request.jwt.claims', '', true);

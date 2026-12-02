@@ -1,14 +1,24 @@
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useSession } from '@/hooks/use-session';
 import { useTheme } from '@/hooks/use-theme';
 import { supabase } from '@/lib/supabase';
 
 export default function SignInScreen() {
   const theme = useTheme();
+  const { session } = useSession();
+
+  // Once signed in, go back to wherever sign-in was opened from (e.g. an invite link).
+  useEffect(() => {
+    if (!session) return;
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  }, [session]);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
