@@ -138,6 +138,8 @@ insert into public.league_candidacies (league_id, candidacy_id)
 values ('10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001');
 create temp table invite as select invite_code from public.leagues where id = '10000000-0000-0000-0000-000000000001';
 grant select on invite to authenticated;
+create temp table public_count as select count(*) as n from public.candidacies where is_public;
+grant select on public_count to anon;
 
 set local role authenticated;
 select is((select league_name from public.league_preview((select invite_code from invite))), 'Test',
@@ -152,7 +154,8 @@ select is((select count(*) from public.people where full_name = 'Wildcard Person
 -- Logged out.
 set local role anon;
 select set_config('request.jwt.claims', '', true);
-select is((select count(*) from public.candidacies), 210::bigint, 'logged-out users see public candidacies only');
+select is((select count(*) from public.candidacies), (select n from public_count),
+  'logged-out users see public candidacies only, not wildcard picks');
 select throws_ok($$select count(*) from public.leagues$$, '42501', null, 'logged-out users cannot read leagues');
 
 -- App admin.
