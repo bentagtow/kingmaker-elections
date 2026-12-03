@@ -433,3 +433,7 @@ content_path = "./supabase/templates/sign-in-code.html"
 [auth.email.template.confirmation]
 subject = "Your Kingmaker sign-in code"
 content_path = "./supabase/templates/sign-in-code.html"
+
+# Scheduled jobs check the secret key themselves, so the gateway's user-token check is off.
+[functions.import-polls]
+verify_jwt = false

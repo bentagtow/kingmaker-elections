@@ -49,11 +49,13 @@ Notes:
    npx supabase status
    ```
 
-4. Optional: load the latest primary polls from Wikipedia, which improve the draft rankings. Use the **Secret** key from `npx supabase status`:
+4. Optional: load the latest primary polls from Wikipedia, which improve the draft rankings:
 
    ```bash
-   SUPABASE_SECRET_KEY=<secret key> npm run polls:import
+   npm run job import-polls
    ```
+
+   This calls the same Edge Function that runs on a schedule (see [Scheduled jobs](#scheduled-jobs)).
 
 ### Start the app
 
@@ -76,6 +78,29 @@ npx supabase stop       # stop the database (data is kept)
 npx supabase db reset   # wipe and rebuild the database from migrations and seed data
 ```
 
+## Scheduled jobs
+
+Data imports run as Supabase Edge Functions (`supabase/functions/`). A `pg_cron` schedule calls each one through `pg_net`, and every run is logged in the `job_runs` table, which only admins can read.
+
+| Job | Schedule | What it does |
+|---|---|---|
+| `import-polls` | Daily, 11:00 UTC | Imports national primary polls from Wikipedia |
+
+The schedule needs two Vault secrets: where the functions live and a secret key to call them with. Without them, scheduled runs fail quietly, while `npm run job` still works.
+
+**Locally** (once, and again after `npx supabase db reset`), put the **Secret** key from `npx supabase status` into this SQL and run it in Studio's SQL editor at http://127.0.0.1:54323:
+
+```sql
+select vault.create_secret('http://kong:8000', 'project_url');
+select vault.create_secret('<secret key>', 'secret_key');
+```
+
+**On a hosted project**, run the same SQL with `https://<project-ref>.supabase.co` and a secret key from the dashboard (Project Settings, API Keys), then deploy the functions:
+
+```bash
+npx supabase functions deploy import-polls
+```
+
 ## Useful commands
 
 | Command | What it does |
@@ -84,7 +109,7 @@ npx supabase db reset   # wipe and rebuild the database from migrations and seed
 | `npm run lint` | Lint |
 | `npm run typecheck` | TypeScript check |
 | `npm run test:db` | Run the database tests (needs `npx supabase start`) |
-| `npm run polls:import` | Import primary polls from Wikipedia |
+| `npm run job <name>` | Run a scheduled job now, e.g. `npm run job import-polls` |
 | `npm run seed:generate` | Rebuild `supabase/seed.sql` from the candidate list |
 | `npm run seed:match` | Look up candidates on Wikidata for review |
 
