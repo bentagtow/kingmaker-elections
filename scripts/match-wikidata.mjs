@@ -1,6 +1,8 @@
 // Looks up each seed candidate on Wikidata and writes docs/wikidata-matches.csv for human review.
 // Mark a row approved with "yes" and generate-seed.mjs will use its details.
 
+import { existsSync } from 'node:fs';
+
 import { readCsv, writeCsv } from './csv.mjs';
 
 const API = 'https://www.wikidata.org/w/api.php';
@@ -91,13 +93,16 @@ async function match(name) {
   };
 }
 
+// Keep matches already in the file (and their approvals); only look up names that are new.
+const MATCHES_PATH = 'docs/wikidata-matches.csv';
+const previous = new Map((existsSync(MATCHES_PATH) ? readCsv(MATCHES_PATH) : []).map((row) => [row.name, row]));
 const rows = [];
 for (const { name } of readCsv('docs/seed-candidates.csv')) {
-  rows.push(await match(name));
+  rows.push(previous.get(name) ?? (await match(name)));
 }
 
 writeCsv(
-  'docs/wikidata-matches.csv',
+  MATCHES_PATH,
   [
     'name',
     'wikidata_id',
