@@ -18,6 +18,7 @@ create index job_runs_job_idx on public.job_runs (job, started_at desc);
 
 -- Admins can read the log; only jobs (with the secret key) write it.
 alter table public.job_runs enable row level security;
+revoke all on public.job_runs from anon, authenticated;
 grant select on public.job_runs to authenticated;
 create policy job_runs_admin_read on public.job_runs for select to authenticated using (public.is_admin());
 
